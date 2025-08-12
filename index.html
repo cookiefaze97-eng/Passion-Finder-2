@@ -1,0 +1,878 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Passion Finder — Interactive</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --card:#0f1720;
+    --muted:#9aa4b2;
+    --accent:#4ee0b4;
+    --glass: rgba(255,255,255,0.03);
+    --success:#7CE29A;
+    --danger:#ff6b6b;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(78,224,180,0.06), transparent 10%),
+                radial-gradient(1000px 500px at 90% 90%, rgba(104,109,224,0.03), transparent 8%),
+                var(--bg);
+    color:#e6eef6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+  }
+
+  .app {
+    width:960px;
+    max-width:96%;
+    min-height:560px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:16px;
+    box-shadow: 0 10px 40px rgba(2,6,23,0.7);
+    overflow:hidden;
+    display:grid;
+    grid-template-columns: 360px 1fr;
+  }
+
+  /* Left sidebar */
+  .side {
+    padding:28px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+    border-right:1px solid rgba(255,255,255,0.03);
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    min-width:260px;
+  }
+
+  .logo {
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo .dot {
+    width:48px; height:48px; border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),#68d3ff);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; color:#07211b; font-size:18px;
+    box-shadow:0 6px 18px rgba(78,224,180,0.12), inset 0 -6px 12px rgba(255,255,255,0.05);
+  }
+  h1{font-size:18px;margin:0}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+
+  .meta {
+    background:var(--glass);
+    border-radius:12px;
+    padding:12px;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  .progress {
+    margin-top:8px;
+  }
+  .bar {
+    height:10px;
+    background:rgba(255,255,255,0.04);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .bar > i {
+    display:block;height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--accent),#68d3ff);
+    transition:width .35s ease;
+  }
+  .stats {
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  .actions {margin-top:auto; display:flex; gap:8px; flex-direction:column}
+  .btn {
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.06);
+    padding:10px 12px;
+    border-radius:10px;
+    color:var(--muted);
+    font-weight:600;
+    cursor:pointer;
+    transition:all .18s;
+  }
+  .btn:hover{transform:translateY(-3px)}
+  .btn.primary {
+    background:linear-gradient(90deg,var(--accent),#68d3ff);
+    color:#042a22;
+    border:none;
+    box-shadow: 0 8px 30px rgba(78,224,180,0.08);
+  }
+  .btn.ghost {
+    background:transparent;
+    color:var(--muted);
+  }
+
+  /* Main content area */
+  .main {
+    padding:36px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+
+  .card {
+    width:100%;
+    max-width:520px;
+    border-radius:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:28px;
+    box-shadow: 0 12px 40px rgba(2,6,23,0.6);
+    position:relative;
+    min-height:300px;
+  }
+
+  .question {
+    font-size:20px;
+    margin:0 0 18px 0;
+    line-height:1.2;
+  }
+  .hint {color:var(--muted);font-size:13px;margin-bottom:14px}
+
+  .options {display:flex;flex-direction:column;gap:12px}
+  .option {
+    background:rgba(255,255,255,0.02);
+    border-radius:10px;
+    padding:12px 14px;
+    cursor:pointer;
+    transition:all .14s;
+    border:1px solid rgba(255,255,255,0.02);
+    color:#e9f6f0;
+    font-weight:600;
+  }
+  .option:hover{transform:translateY(-4px); box-shadow:0 10px 30px rgba(2,6,23,0.45)}
+  .option.small{font-weight:500;padding:8px 10px;font-size:14px}
+
+  .controls {display:flex;gap:10px; margin-top:22px; align-items:center}
+  .controls .secondary{background:transparent;border:none;color:var(--muted);cursor:pointer}
+
+  .answer-input {
+    width:100%;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.04);
+    background:transparent;
+    color:inherit;
+    outline:none;
+    font-size:15px;
+  }
+
+  .summary {
+    padding:18px;
+    border-radius:12px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.02);
+    color:var(--muted);
+    font-size:14px;
+  }
+
+  .tag {
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.02);
+    color:var(--muted);
+    font-weight:700;
+    margin:6px 6px 0 0;
+    font-size:13px;
+  }
+
+  .footer {
+    position:absolute;
+    bottom:18px;
+    right:28px;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  /* Responsive */
+  @media (max-width:880px){
+    .app{grid-template-columns:1fr;min-height:700px}
+    .side{order:2;padding:18px}
+    .main{order:1;padding:18px}
+    .footer{right:18px}
+  }
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="side" aria-hidden="false">
+    <div class="logo">
+      <div class="dot">PF</div>
+      <div>
+        <h1>Passion Finder</h1>
+        <p class="lead">a guided, branching quiz to discover what energizes you.</p>
+      </div>
+    </div>
+
+    <div class="meta">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:700">Session</div>
+          <div style="font-size:13px;color:var(--muted)">Personal reflection</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:700" id="qcount">0</div>
+          <div style="font-size:12px;color:var(--muted)">answered</div>
+        </div>
+      </div>
+
+      <div class="progress">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px">
+          <div id="stageName">Start</div>
+          <div id="progressPct">0%</div>
+        </div>
+        <div class="bar" aria-hidden="true" style="margin-top:8px">
+          <i id="barFill"></i>
+        </div>
+
+        <div class="stats" style="margin-top:12px">
+          <div><strong id="timeSpent">0m</strong><div style="font-size:12px;color:var(--muted)">time</div></div>
+          <div style="margin-left:8px"><strong id="branches">0</strong><div style="font-size:12px;color:var(--muted)">branches</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:13px;color:var(--muted)">
+      Tip: be honest. Choose what feels energizing, not what seems practical.
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="restartBtn">Start / Restart</button>
+      <button class="btn" id="exportBtn">Export results (JSON)</button>
+      <button class="btn" id="shareBtn">Download shareable .html</button>
+      <button class="btn ghost" id="copyLinkBtn">Copy results to clipboard</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="card" role="main">
+      <div id="stageArea">
+        <h2 class="question" id="questionTitle">Welcome — ready to explore what excites you?</h2>
+        <div class="hint" id="questionHint">This session uses branching logic and reflection to surface patterns. Click Start when ready.</div>
+
+        <div id="optionsArea" class="options" style="margin-top:18px">
+          <button class="option primary" id="startNow">Start</button>
+        </div>
+
+        <div class="controls" style="justify-content:flex-end">
+          <button class="secondary" id="backBtn" style="display:none">← Back</button>
+        </div>
+      </div>
+
+      <div id="summaryArea" style="display:none">
+        <div class="summary" id="summaryBox">
+          <h3 style="margin-top:0">Your reflection summary</h3>
+          <div id="patterns" style="margin-bottom:12px"></div>
+          <div id="suggestions" style="margin-bottom:12px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="rawTags"></div>
+        </div>
+      </div>
+
+      <div class="footer">Made for quick reflection — share with friends.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------------------
+  Branching question engine
+   - Questions are nodes with options leading to next node id
+   - Some nodes accept open text
+   - We'll store responses and present a summary
+----------------------------*/
+
+const QUESTION_TREE = {
+  "start": {
+    id: "start",
+    title: "When do you feel most energized?",
+    hint: "Pick one or more that best match. You can select multiple answers.",
+    type: "multi",
+    options: [
+      {id:"solve", label:"When solving problems (figuring things out)"},
+      {id:"help", label:"When helping or serving others"},
+      {id:"create", label:"When creating something (art, code, food, etc.)"},
+      {id:"lead", label:"When leading or coordinating people"},
+      {id:"learn", label:"When learning something new"},
+      {id:"explore", label:"When exploring places or ideas"}
+    ],
+    next: {
+      "solve":"solve_q1",
+      "help":"help_q1",
+      "create":"create_q1",
+      "lead":"lead_q1",
+      "learn":"learn_q1",
+      "explore":"explore_q1"
+    }
+  },
+
+  /* Solve branch */
+  "solve_q1": {
+    id:"solve_q1",
+    title:"Which problems do you enjoy solving?",
+    type:"single",
+    options:[
+      {id:"technical","label":"Technical / logical problems (systems, code, math)"},
+      {id:"operational","label":"Operational (processes, efficiency, logistics)"},
+      {id:"strategic","label":"Big-picture strategy or product problems"},
+      {id:"people","label":"Interpersonal or team dynamics"}
+    ],
+    next:{
+      "technical":"solve_reflect",
+      "operational":"solve_reflect",
+      "strategic":"solve_reflect",
+      "people":"solve_reflect"
+    }
+  },
+  "solve_reflect":{
+    id:"solve_reflect",
+    title:"Why do these problems excite you?",
+    hint:"Type a short reflection (1–2 sentences).",
+    type:"text",
+    next: {"*":"core_values"}
+  },
+
+  /* Help branch */
+  "help_q1": {
+    id:"help_q1",
+    title:"How do you most enjoy helping others?",
+    type:"single",
+    options:[
+      {id:"teaching","label":"Teaching or coaching"},
+      {id:"support","label":"Providing practical support (fixing, running errands)"},
+      {id:"listening","label":"Listening and emotional support"},
+      {id:"advocacy","label":"Advocating or organizing for causes"}
+    ],
+    next:{"*":"help_reflect"}
+  },
+  "help_reflect":{
+    id:"help_reflect",
+    title:"Tell me a moment when you felt proud helping someone.",
+    type:"text",
+    hint:"Short story or sentence.",
+    next:{"*":"core_values"}
+  },
+
+  /* Create branch */
+  "create_q1":{
+    id:"create_q1",
+    title:"What kind of creating feels most satisfying?",
+    type:"single",
+    options:[
+      {id:"visual","label":"Visual arts (design, drawing, photography)"},
+      {id:"writing","label":"Writing or storytelling"},
+      {id:"making","label":"Making tangible things (woodwork, cooking)"},
+      {id:"digital","label":"Digital creation (apps, music production)"}
+    ],
+    next:{"*":"create_reflect"}
+  },
+  "create_reflect":{
+    id:"create_reflect",
+    title:"Why do you enjoy creating that?",
+    type:"text",
+    next:{"*":"core_values"}
+  },
+
+  /* Lead branch */
+  "lead_q1":{
+    id:"lead_q1",
+    title:"Which leadership role appeals most to you?",
+    type:"single",
+    options:[
+      {id:"founder","label":"Starting and owning a vision (founder)"},
+      {id:"manager","label":"Coaching a team to perform"},
+      {id:"organizer","label":"Organizing communities or events"},
+      {id:"influence","label":"Influencing through speaking or strategy"}
+    ],
+    next:{"*":"lead_reflect"}
+  },
+  "lead_reflect":{
+    id:"lead_reflect",
+    title:"Describe a time you led something and what you learned.",
+    type:"text",
+    next:{"*":"core_values"}
+  },
+
+  /* Learn branch */
+  "learn_q1":{
+    id:"learn_q1",
+    title:"What kinds of topics do you love learning about?",
+    type:"single",
+    options:[
+      {id:"tech","label":"Tech and tools"},
+      {id:"people","label":"Psychology and people"},
+      {id:"history","label":"History and context"},
+      {id:"skill","label":"Physical skills and crafts"}
+    ],
+    next:{"*":"learn_reflect"}
+  },
+  "learn_reflect":{
+    id:"learn_reflect",
+    title:"When did you last dive deep into a subject? What pulled you in?",
+    type:"text",
+    next:{"*":"core_values"}
+  },
+
+  /* Explore branch */
+  "explore_q1":{
+    id:"explore_q1",
+    title:"What kind of exploration excites you?",
+    type:"single",
+    options:[
+      {id:"travel","label":"Travel and new places"},
+      {id:"ideas","label":"New ideas and philosophies"},
+      {id:"adventure","label":"Outdoor adventure and risk"},
+      {id:"people","label":"Meeting new people and cultures"}
+    ],
+    next:{"*":"explore_reflect"}
+  },
+  "explore_reflect":{
+    id:"explore_reflect",
+    title:"Tell me a vivid memory of exploring something new.",
+    type:"text",
+    next:{"*":"core_values"}
+  },
+
+  /* Core values node (common) */
+  "core_values":{
+    id:"core_values",
+    title:"Which of these values matter most to you?",
+    hint:"Select up to 3.",
+    type:"multi",
+    options:[
+      {id:"growth","label":"Personal growth / learning"},
+      {id:"impact","label":"Impact on others / service"},
+      {id:"freedom","label":"Independence / autonomy"},
+      {id:"security","label":"Stability / reliability"},
+      {id:"creativity","label":"Creativity / expression"},
+      {id:"challenge","label":"Challenge / mastery"}
+    ],
+    next:{"*":"environment"}
+  },
+
+  "environment":{
+    id:"environment",
+    title:"What environment energizes you most?",
+    type:"single",
+    options:[
+      {id:"solo","label":"Working alone / deep focus"},
+      {id:"team","label":"Small team / collaborative"},
+      {id:"public","label":"Public-facing / lots of people"},
+      {id:"field","label":"Out in the field / hands-on"}
+    ],
+    next:{"*":"time_style"}
+  },
+
+  "time_style":{
+    id:"time_style",
+    title:"How do you like to spend your typical week?",
+    type:"single",
+    options:[
+      {id:"structured","label":"Planned and structured"},
+      {id:"flexible","label":"Flexible and varied"},
+      {id:"busy","label":"Busy and social"},
+      {id:"slow","label":"Calm and focused"}
+    ],
+    next:{"*":"skill_self"}
+  },
+
+  "skill_self":{
+    id:"skill_self",
+    title:"What skills do you enjoy using or want to develop most?",
+    type:"multi",
+    options:[
+      {id:"writing","label":"Writing / communication"},
+      {id:"analysis","label":"Analysis / data"},
+      {id:"hands","label":"Hands-on / crafts"},
+      {id:"people","label":"People skills / coaching"},
+      {id:"design","label":"Design / aesthetics"},
+      {id:"sales","label":"Sales / persuasion"}
+    ],
+    next:{"*":"blockers"}
+  },
+
+  "blockers":{
+    id:"blockers",
+    title:"What typically stops you from pursuing something you enjoy?",
+    hint:"Pick all that apply.",
+    type:"multi",
+    options:[
+      {id:"time","label":"Lack of time"},
+      {id:"fear","label":"Fear of failure or judgement"},
+      {id:"money","label":"Money / financial constraints"},
+      {id:"skills","label":"Don't yet have the skills"},
+      {id:"clarity","label":"Lack of clarity where to start"}
+    ],
+    next:{"*":"commitment"}
+  },
+
+  "commitment":{
+    id:"commitment",
+    title:"If you chose one area to prioritize for 3 months, what would you pick?",
+    type:"text",
+    hint:"Name one area (a short title).",
+    next:{"*":"final_reflection"}
+  },
+
+  "final_reflection":{
+    id:"final_reflection",
+    title:"How would your life change if you followed that passion consistently?",
+    hint:"Short reflection.",
+    type:"text",
+    next:{"*":"end"}
+  },
+
+  "end":{
+    id:"end",
+    title:"Done — reflect on patterns below.",
+    type:"end"
+  }
+};
+
+
+/* ---------- engine state ---------- */
+let state = {
+  startedAt: null,
+  currentNode: "start",
+  stack: [],
+  answers: {},   // nodeId -> answer
+  questionCount: 0,
+  branchesVisited: new Set()
+};
+
+const $ = sel => document.querySelector(sel);
+const $all = sel => Array.from(document.querySelectorAll(sel));
+
+/* Utilities */
+function nowMinutes(){
+  if(!state.startedAt) return 0;
+  return Math.floor((Date.now()-state.startedAt)/60000);
+}
+
+/* Save / load */
+function persist(){
+  const snapshot = {
+    state,
+    QUESTION_TREE
+  };
+  localStorage.setItem("pf_snapshot_v1", JSON.stringify(snapshot));
+}
+function loadPersist(){
+  const raw = localStorage.getItem("pf_snapshot_v1");
+  if(!raw) return false;
+  try{
+    const s = JSON.parse(raw);
+    if(s.state) state = s.state;
+    // rebuild Set
+    state.branchesVisited = new Set(state.branchesVisited || []);
+    return true;
+  }catch(e){return false;}
+}
+
+/* UI rendering */
+function renderNode(nodeId){
+  persist();
+  const node = QUESTION_TREE[nodeId];
+  state.currentNode = nodeId;
+  document.getElementById('barFill').style.width = Math.min(95, (state.questionCount/12)*100) + "%";
+  document.getElementById('qcount').innerText = state.questionCount;
+  document.getElementById('progressPct').innerText = Math.round(Math.min(95,(state.questionCount/12)*100)) + "%";
+  document.getElementById('timeSpent').innerText = nowMinutes() +"m";
+  document.getElementById('branches').innerText = state.branchesVisited.size;
+  document.getElementById('stageName').innerText = node.title||'...';
+
+  const area = document.getElementById('stageArea');
+  area.style.display = 'block';
+  document.getElementById('summaryArea').style.display = 'none';
+
+  const qTitle = document.getElementById('questionTitle');
+  const qHint = document.getElementById('questionHint');
+  const opts = document.getElementById('optionsArea');
+  const backBtn = document.getElementById('backBtn');
+
+  qTitle.innerText = node.title || '';
+  qHint.innerText = node.hint || '';
+  opts.innerHTML = '';
+
+  backBtn.style.display = state.stack.length ? 'inline-block':'none';
+
+  if(node.type === 'end'){
+    // show summary
+    area.style.display = 'none';
+    showSummary();
+    return;
+  }
+
+  if(node.type === 'text'){
+    const ta = document.createElement('textarea');
+    ta.className = 'answer-input';
+    ta.placeholder = node.hint || '';
+    ta.value = state.answers[nodeId] || '';
+    opts.appendChild(ta);
+
+    const submit = document.createElement('button');
+    submit.className = 'btn primary';
+    submit.innerText = 'Next';
+    submit.onclick = ()=>{
+      const v = ta.value.trim();
+      if(!v){
+        alert('Please answer briefly — a line or two is fine.');
+        return;
+      }
+      state.answers[nodeId] = v;
+      state.questionCount++;
+      // go to next
+      const nextKey = Object.keys(node.next)[0] || '*';
+      const nextNode = node.next[nextKey] || 'end';
+      state.stack.push(nodeId);
+      state.branchesVisited.add(nodeId);
+      renderNode(nextNode);
+    };
+    opts.appendChild(submit);
+
+    return;
+  }
+
+  if(node.type === 'single' || node.type === 'multi'){
+    // render options
+    node.options.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.innerText = opt.label;
+      btn.onclick = (e)=>{
+        if(node.type === 'single'){
+          state.answers[nodeId] = opt.id;
+          state.questionCount++;
+          state.stack.push(nodeId);
+          state.branchesVisited.add(opt.id);
+          // next -> choose mapping, use wildcard if present
+          const nextNode = (node.next && (node.next[opt.id] || node.next['*'])) || 'end';
+          renderNode(nextNode);
+        } else {
+          // multi: toggle selection UI
+          // allow multiple selection, then show continue button below
+          btn.classList.toggle('selected');
+          btn.style.boxShadow = btn.classList.contains('selected') ? '0 10px 30px rgba(2,6,23,0.45)' : '';
+          btn.style.background = btn.classList.contains('selected') ? 'linear-gradient(90deg,var(--accent),#68d3ff)' : '';
+          btn.style.color = btn.classList.contains('selected') ? '#042a22' : '';
+          // keep selection state in DOM, finalize on Continue
+        }
+      };
+      opts.appendChild(btn);
+    });
+
+    if(node.type === 'multi'){
+      const cont = document.createElement('div');
+      cont.style.display='flex';
+      cont.style.justifyContent='flex-end';
+      cont.style.marginTop='14px';
+      const btn = document.createElement('button');
+      btn.className='btn primary';
+      btn.innerText='Continue';
+      btn.onclick = ()=>{
+        const selected = Array.from(opts.querySelectorAll('.option.selected')).map(b=>{
+          // find option by label
+          const label = b.innerText;
+          const opt = node.options.find(o=>o.label===label);
+          return opt ? opt.id : null;
+        }).filter(Boolean);
+        if(selected.length===0){ alert('Choose at least one.'); return; }
+        state.answers[nodeId] = selected;
+        state.questionCount++;
+        state.stack.push(nodeId);
+        selected.forEach(s=>state.branchesVisited.add(s));
+        // choose next: if any selected maps to next, take first mapping; else wildcard
+        let nextNode = null;
+        for(const s of selected){
+          if(node.next && (node.next[s])){ nextNode = node.next[s]; break; }
+        }
+        if(!nextNode){ nextNode = node.next && node.next['*'] ? node.next['*'] : 'end'; }
+        renderNode(nextNode);
+      };
+      cont.appendChild(btn);
+      opts.appendChild(cont);
+    }
+    return;
+  }
+
+  // default fallback
+  opts.innerHTML = '<div class="hint">No content available.</div>';
+}
+
+/* Navigation */
+document.getElementById('startNow').onclick = ()=>{
+  state.startedAt = Date.now();
+  state.questionCount = 0;
+  state.stack = [];
+  state.answers = {};
+  state.branchesVisited = new Set();
+  renderNode('start');
+};
+document.getElementById('backBtn').onclick = ()=>{
+  if(state.stack.length===0) return;
+  const prev = state.stack.pop();
+  renderNode(prev);
+};
+
+/* Export / share actions */
+document.getElementById('restartBtn').onclick = ()=>{
+  if(confirm('Restart session and clear answers?')) {
+    localStorage.removeItem('pf_snapshot_v1');
+    state = {startedAt:null,currentNode:'start',stack:[],answers:{},questionCount:0,branchesVisited:new Set()};
+    renderNode('start');
+  }
+};
+
+document.getElementById('exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state.answers,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='passion_finder_answers.json'; a.click();
+  URL.revokeObjectURL(url);
+};
+
+document.getElementById('shareBtn').onclick = ()=>{
+  // create downloadable HTML: simply repackage current file content
+  const pageHtml = `<!doctype html>${document.documentElement.outerHTML}`;
+  const blob = new Blob([pageHtml],{type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='passion_finder_share.html'; a.click();
+  URL.revokeObjectURL(url);
+};
+
+document.getElementById('copyLinkBtn').onclick = async ()=>{
+  const payload = {
+    answers: state.answers,
+    startedAt: state.startedAt,
+    count: state.questionCount
+  };
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(payload,null,2));
+    alert('Results copied to clipboard (JSON).');
+  } catch(e){
+    alert('Unable to copy automatically — your browser may block clipboard access. Try export instead.');
+  }
+};
+
+/* Summary and simple inference */
+function showSummary(){
+  document.getElementById('stageArea').style.display='none';
+  const sumArea = document.getElementById('summaryArea');
+  sumArea.style.display='block';
+
+  // Build simple pattern extraction
+  const answers = state.answers;
+  const tags = new Set();
+  // map some keys to suggestion themes
+  if(answers['start']){
+    const s = answers['start'];
+    if(Array.isArray(s)) s.forEach(x=>tags.add(x));
+    else tags.add(s);
+  }
+  ['skill_self','core_values','environment','time_style'].forEach(k=>{
+    if(answers[k]){
+      if(Array.isArray(answers[k])) answers[k].forEach(x=>tags.add(x));
+      else tags.add(answers[k]);
+    }
+  });
+
+  // produce candidate passion suggestions (very basic heuristics)
+  const suggestions = [];
+  if(tags.has('create') || tags.has('creativity') || tags.has('visual') || tags.has('writing') || tags.has('design')){
+    suggestions.push({title:'Creative Creator', reason:'You show patterns around creating and expressing ideas — consider design, content creation, or product design.'});
+  }
+  if(tags.has('solve') || tags.has('technical') || tags.has('analysis') || tags.has('challenge')){
+    suggestions.push({title:'Problem Solver / Builder', reason:'You enjoy technical or operational challenges — engineering, analytics, or systems design may fit.'});
+  }
+  if(tags.has('help') || tags.has('impact') || tags.has('people') || tags.has('teaching')){
+    suggestions.push({title:'Helping & Teaching', reason:'You get energy from serving others — coaching, teaching, or client-facing roles could be rewarding.'});
+  }
+  if(tags.has('lead') || tags.has('founder') || tags.has('influence')){
+    suggestions.push({title:'Leader / Organizer', reason:'You prefer coordinating and leading — consider starting projects, community orgs, or product roles.'});
+  }
+  if(tags.has('explore') || tags.has('travel') || tags.has('adventure')){
+    suggestions.push({title:'Explorer / Fieldwork', reason:'Adventure and exploration appear — consider travel-related work, field research, or outdoor guiding.'});
+  }
+  if(suggestions.length===0){
+    suggestions.push({title:'Reflect & Experiment', reason:'You have a blend of interests — try short experiments (1–3 week sprints) in areas you named to gather real data.'});
+  }
+
+  // display
+  const patternsEl = document.getElementById('patterns');
+  const suggestionsEl = document.getElementById('suggestions');
+  const rawTagsEl = document.getElementById('rawTags');
+  patternsEl.innerHTML = '<strong>Key themes:</strong> ' + Array.from(tags).slice(0,8).join(', ');
+  suggestionsEl.innerHTML = '<strong>Suggested paths:</strong><br/>' + suggestions.map(s=>`<div style="margin-top:8px"><strong>${s.title}</strong><div style="color:var(--muted);font-size:13px">${s.reason}</div></div>`).join('');
+  rawTagsEl.innerHTML = '';
+  Array.from(tags).slice(0,12).forEach(t=>{
+    const d = document.createElement('div');
+    d.className='tag';
+    d.innerText = t;
+    rawTagsEl.appendChild(d);
+  });
+
+  // allow user to re-open summary details
+  // prepare a small export button
+  const exportBtn = document.createElement('button');
+  exportBtn.className='btn';
+  exportBtn.style.marginTop='12px';
+  exportBtn.innerText='Export full session';
+  exportBtn.onclick = ()=>{
+    const data = {
+      startedAt: state.startedAt,
+      answers: state.answers,
+      inferred: suggestions,
+      tags: Array.from(tags)
+    };
+    const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download='passion_finder_session.json'; a.click();
+    URL.revokeObjectURL(url);
+  };
+  const summaryBox = document.getElementById('summaryBox');
+  if(!summaryBox.querySelector('.exportBtn')) summaryBox.appendChild(exportBtn);
+}
+
+/* Try restore previous session */
+if(loadPersist()){
+  // show small prompt to continue previous session
+  const opts = document.getElementById('optionsArea');
+  opts.innerHTML = '<div style="display:flex;gap:8px;align-items:center"><button class="btn primary" id="contBtn">Continue previous session</button><button class="btn" id="newBtn">Start New</button></div>';
+  document.getElementById('contBtn').onclick = ()=> renderNode(state.currentNode || 'start');
+  document.getElementById('newBtn').onclick = ()=> {
+    localStorage.removeItem('pf_snapshot_v1');
+    location.reload();
+  };
+}
+
+/* initialize */
+renderNode('start');
+
+</script>
+</body>
+</html>
